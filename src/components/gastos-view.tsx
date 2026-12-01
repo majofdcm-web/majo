@@ -38,10 +38,14 @@ export default function GastosView({
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    setBusy(true);
     setError("");
     setSavedMsg("");
     const qty = Number(quantity) || 0;
+    if (category === "Insumos" && (!ingredientId || !(qty > 0))) {
+      setError("Elige el insumo comprado y la cantidad: todo gasto de Insumos entra directo al inventario.");
+      return;
+    }
+    setBusy(true);
     const res = await registerExpenseAction({
       description,
       amount: Number(amount) || 0,
@@ -49,14 +53,14 @@ export default function GastosView({
       origin,
       category,
       hasInvoice,
-      stockPurchase: category === "Insumos" && ingredientId && qty > 0 ? { ingredientId, quantity: qty } : undefined,
+      stockPurchase: category === "Insumos" ? { ingredientId, quantity: qty } : undefined,
     });
     setBusy(false);
     if (!res.ok) {
       setError(res.error);
       return;
     }
-    if (category === "Insumos" && ingredientId && qty > 0) {
+    if (category === "Insumos") {
       setSavedMsg(`Se sumaron ${qty} ${selectedIngredient?.unit ?? ""} de ${selectedIngredient?.name} al inventario.`);
     }
     setDescription("");
@@ -131,6 +135,10 @@ export default function GastosView({
             </select>
           </div>
         </div>
+        <p className="text-xs text-(--muted)">
+          Usa <b>Insumos</b> solo para compras de producto (va directo al inventario). Para pagos de servicio —como
+          policía, música, mantenimiento— usa la categoría que corresponda; no se liga a inventario.
+        </p>
         <label className="flex items-center gap-2">
           <input type="checkbox" className="w-5 h-5" checked={hasInvoice} onChange={(e) => setHasInvoice(e.target.checked)} />
           <span>Tiene factura</span>
@@ -138,14 +146,20 @@ export default function GastosView({
 
         {category === "Insumos" && (
           <div className="flex flex-col gap-3 p-3 rounded-xl bg-(--teal-t)">
-            <p className="text-sm font-semibold text-(--teal)">¿Esto entra al inventario?</p>
+            <p className="text-sm font-semibold text-(--teal)">Este gasto entra directo al inventario</p>
             <div className="flex gap-4 flex-wrap">
               <div className="flex flex-col gap-1.5 flex-1 min-w-[200px]">
                 <label htmlFor="ingrediente" className="text-sm font-semibold text-(--muted)">
-                  Insumo comprado (opcional)
+                  Insumo comprado
                 </label>
-                <select id="ingrediente" className="input" value={ingredientId} onChange={(e) => setIngredientId(e.target.value)}>
-                  <option value="">— Ninguno —</option>
+                <select
+                  id="ingrediente"
+                  className="input"
+                  value={ingredientId}
+                  onChange={(e) => setIngredientId(e.target.value)}
+                  required
+                >
+                  <option value="">Elige un insumo…</option>
                   {ingredients.map((i) => (
                     <option key={i.id} value={i.id}>
                       {i.name} ({i.unit})
@@ -153,26 +167,23 @@ export default function GastosView({
                   ))}
                 </select>
               </div>
-              {ingredientId && (
-                <div className="flex flex-col gap-1.5 flex-1 min-w-[140px]">
-                  <label htmlFor="cantidad" className="text-sm font-semibold text-(--muted)">
-                    Cantidad comprada ({selectedIngredient?.unit})
-                  </label>
-                  <input
-                    id="cantidad"
-                    className="input"
-                    inputMode="decimal"
-                    value={quantity}
-                    onChange={(e) => setQuantity(e.target.value.replace(/[^0-9.]/g, ""))}
-                  />
-                </div>
-              )}
+              <div className="flex flex-col gap-1.5 flex-1 min-w-[140px]">
+                <label htmlFor="cantidad" className="text-sm font-semibold text-(--muted)">
+                  Cantidad comprada {selectedIngredient ? `(${selectedIngredient.unit})` : ""}
+                </label>
+                <input
+                  id="cantidad"
+                  className="input"
+                  inputMode="decimal"
+                  value={quantity}
+                  onChange={(e) => setQuantity(e.target.value.replace(/[^0-9.]/g, ""))}
+                  required
+                />
+              </div>
             </div>
-            {ingredientId && (
-              <p className="text-xs text-(--muted)">
-                Suma esa cantidad al inventario y recalcula el costo de {selectedIngredient?.name} con lo pagado.
-              </p>
-            )}
+            <p className="text-xs text-(--muted)">
+              Suma esa cantidad al inventario y recalcula el costo del insumo con lo pagado.
+            </p>
           </div>
         )}
 

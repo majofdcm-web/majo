@@ -283,3 +283,29 @@ export interface PhysicalCount {
   countedBy: string;
   lines: PhysicalCountLine[];
 }
+
+export type PurchaseOrderStatus = "enviada" | "recibida";
+
+export interface PurchaseOrderLine {
+  ingredientId: string;
+  ingredientName: string;
+  unit: string;
+  orderedQty: number;
+  receivedQty?: number;
+  receivedCost?: number;
+}
+
+/** Orden de compra a un proveedor: se crea desde el catálogo de insumos de ese
+ * proveedor (tipo carrito de Sam's), y al recibirla se captura lo que realmente
+ * llegó (cantidad y costo), lo que actualiza inventario y genera el gasto. */
+export interface PurchaseOrder {
+  id: string;
+  folio: string;
+  ts: number;
+  supplier: string;
+  status: PurchaseOrderStatus;
+  createdBy: string;
+  lines: PurchaseOrderLine[];
+  receivedAt?: number;
+  receivedBy?: string;
+}

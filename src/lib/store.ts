@@ -23,6 +23,8 @@ import type {
   Permission,
   PhysicalCount,
   Product,
+  PurchaseOrder,
+  PurchaseOrderLine,
   Role,
   Sale,
   SelectedModifier,
@@ -47,7 +49,9 @@ interface AppState {
   cashCounts: CashCount[];
   staffConsumptions: StaffConsumption[];
   physicalCounts: PhysicalCount[];
+  purchaseOrders: PurchaseOrder[];
   folio: number;
+  poFolio: number;
   loginAttempts: Record<string, { count: number; lockedUntil: number }>;
 }
 
@@ -165,7 +169,9 @@ function seedState(): AppState {
     cashCounts: [],
     staffConsumptions: [],
     physicalCounts: [],
+    purchaseOrders: [],
     folio: 1000,
+    poFolio: 100,
     loginAttempts: {},
   };
 
@@ -655,6 +661,16 @@ export function registerExpense(
   },
 ): Expense {
   requirePerm(user, "gastos");
+
+  if (input.category === "Insumos") {
+    if (!input.stockPurchase || !input.stockPurchase.ingredientId || !(input.stockPurchase.quantity > 0)) {
+      throw new Error("Para un gasto de Insumos, elige el insumo comprado y la cantidad.");
+    }
+    if (!state().ingredients.find((i) => i.id === input.stockPurchase!.ingredientId)) {
+      throw new Error("Ese insumo ya no existe.");
+    }
+  }
+
   const { stockPurchase, ...rest } = input;
   const expense: Expense = {
     id: randomUUID(),
@@ -864,4 +880,97 @@ export function submitPhysicalCount(user: User, area: Ingredient["area"], counts
 
 export function listPhysicalCounts(limit = 10): PhysicalCount[] {
   return [...state().physicalCounts].sort((a, b) => b.ts - a.ts).slice(0, limit);
+}
+
+export function listIngredientsBySupplier(supplier: string): Ingredient[] {
+  return state()
+    .ingredients.filter((i) => i.supplier === supplier)
+    .sort((a, b) => a.name.localeCompare(b.name, "es"));
+}
+
+export function createPurchaseOrder(
+  user: User,
+  supplier: string,
+  lines: { ingredientId: string; quantity: number }[],
+): PurchaseOrder {
+  requirePerm(user, "compras");
+  const picked = lines.filter((l) => l.quantity > 0);
+  if (picked.length === 0) throw new Error("Agrega al menos un insumo con cantidad.");
+
+  const orderLines: PurchaseOrderLine[] = picked.map((l) => {
+    const ing = state().ingredients.find((i) => i.id === l.ingredientId);
+    if (!ing) throw new Error("Insumo no encontrado.");
+    return { ingredientId: ing.id, ingredientName: ing.name, unit: ing.unit, orderedQty: l.quantity };
+  });
+
+  state().poFolio += 1;
+  const order: PurchaseOrder = {
+    id: randomUUID(),
+    folio: `OC-${state().poFolio}`,
+    ts: Date.now(),
+    supplier,
+    status: "enviada",
+    createdBy: user.name,
+    lines: orderLines,
+  };
+  state().purchaseOrders.push(order);
+  return order;
+}
+
+export function listPurchaseOrders(status?: PurchaseOrder["status"]): PurchaseOrder[] {
+  const all = [...state().purchaseOrders].sort((a, b) => b.ts - a.ts);
+  return status ? all.filter((o) => o.status === status) : all;
+}
+
+export function receivePurchaseOrder(
+  user: User,
+  orderId: string,
+  received: { ingredientId: string; receivedQty: number; receivedCost: number }[],
+  origin: ExpenseOrigin,
+  hasInvoice: boolean,
+): PurchaseOrder {
+  requirePerm(user, "compras");
+  const order = state().purchaseOrders.find((o) => o.id === orderId);
+  if (!order) throw new Error("Orden de compra no encontrada.");
+  if (order.status !== "enviada") throw new Error("Esta orden ya fue recibida.");
+
+  let total = 0;
+  for (const line of order.lines) {
+    const r = received.find((x) => x.ingredientId === line.ingredientId);
+    const receivedQty = r && r.receivedQty > 0 ? r.receivedQty : 0;
+    const receivedCost = r && r.receivedCost > 0 ? r.receivedCost : 0;
+    if (receivedQty <= 0) continue;
+
+    const ing = state().ingredients.find((i) => i.id === line.ingredientId);
+    if (ing) {
+      const unitCost = round2(receivedCost / receivedQty);
+      const previousValue = round2(ing.stock * ing.cost);
+      const purchaseValue = round2(receivedQty * unitCost);
+      const newStock = round2(ing.stock + receivedQty);
+      ing.cost = newStock > 0 ? round2((previousValue + purchaseValue) / newStock) : unitCost;
+      ing.stock = newStock;
+    }
+    line.receivedQty = receivedQty;
+    line.receivedCost = receivedCost;
+    total = round2(total + receivedCost);
+  }
+
+  if (total > 0) {
+    state().expenses.push({
+      id: randomUUID(),
+      ts: Date.now(),
+      description: `Compra a ${order.supplier} (orden ${order.folio})`,
+      amount: total,
+      supplier: order.supplier,
+      origin,
+      category: "Insumos",
+      hasInvoice,
+      registeredBy: user.name,
+    });
+  }
+
+  order.status = "recibida";
+  order.receivedAt = Date.now();
+  order.receivedBy = user.name;
+  return order;
 }
