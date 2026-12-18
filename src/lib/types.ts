@@ -125,10 +125,23 @@ export interface ModifierGroup {
   options: ModifierOption[];
 }
 
+export const INGREDIENT_CATEGORIES = [
+  "Lácteos y huevo",
+  "Carnes y embutidos",
+  "Frutas y verduras",
+  "Panadería",
+  "Café, té y polvos",
+  "Bebidas y alcohol",
+  "Abarrotes y condimentos",
+  "Otro",
+] as const;
+export type IngredientCategory = (typeof INGREDIENT_CATEGORIES)[number];
+
 export interface Ingredient {
   id: string;
   name: string;
   unit: string;
+  category: IngredientCategory;
   cost: number;
   supplier: string;
   area: "Barra" | "Cocina" | "Almacén";
@@ -231,6 +244,15 @@ export const EXPENSE_CATEGORIES = [
 ] as const;
 export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
 
+/** Una línea de producto dentro de una compra de insumos (ej. un renglón del ticket de Sam's). */
+export interface ExpenseLine {
+  ingredientId: string;
+  ingredientName: string;
+  unit: string;
+  quantity: number;
+  cost: number;
+}
+
 export interface Expense {
   id: string;
   ts: number;
@@ -241,6 +263,8 @@ export interface Expense {
   category: ExpenseCategory;
   hasInvoice: boolean;
   registeredBy: string;
+  /** Solo para categoría Insumos: el detalle de cada producto comprado (cuando la compra trae varios). */
+  lines?: ExpenseLine[];
 }
 
 export interface Shift {

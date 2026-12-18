@@ -16,7 +16,7 @@ export async function registerExpenseAction(input: {
   origin: ExpenseOrigin;
   category: ExpenseCategory;
   hasInvoice: boolean;
-  stockPurchase?: { ingredientId: string; quantity: number };
+  lines?: { ingredientId: string; quantity: number; cost: number }[];
 }) {
   try {
     const user = await getCurrentUser();

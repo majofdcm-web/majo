@@ -417,6 +417,35 @@ export function lineFor(
   };
 }
 
+export interface ProductMargin {
+  productId: string;
+  productName: string;
+  category: string;
+  price: number;
+  cost: number;
+  /** Ganancia como % del precio: (precio - costo) / precio. */
+  marginPct: number;
+}
+
+/** Costo y margen de cada producto, usando su selección por defecto (ej. tamaño mediano, leche entera). */
+export function listProductMargins(user: User): ProductMargin[] {
+  requirePerm(user, "inventario");
+  const st = state();
+  return st.products.map((p) => {
+    const selected = defaultSelection(st, p);
+    const line = lineFor(p, selected, 1, "");
+    const marginPct = line.unitPrice > 0 ? round2(((line.unitPrice - line.unitCost) / line.unitPrice) * 100) : 0;
+    return {
+      productId: p.id,
+      productName: p.name,
+      category: p.category,
+      price: line.unitPrice,
+      cost: line.unitCost,
+      marginPct,
+    };
+  });
+}
+
 export function openTable(user: User, tableId: string): Order {
   requirePerm(user, "mesas");
   const table = state().tables.find((t) => t.id === tableId);
@@ -650,43 +679,58 @@ export function registerExpense(
   user: User,
   input: {
     description: string;
+    /** Monto total del gasto. Si la categoría es Insumos y hay líneas, se ignora: el total se recalcula sumando las líneas. */
     amount: number;
     supplier: string;
     origin: ExpenseOrigin;
     category: ExpenseCategory;
     hasInvoice: boolean;
-    /** Si el gasto es una compra de insumo, suma esa cantidad al inventario
-     * y recalcula el costo promedio del insumo con lo pagado. */
-    stockPurchase?: { ingredientId: string; quantity: number };
+    /** Para categoría Insumos: un renglón por cada producto de la compra (como un ticket de Sam's),
+     * con su cantidad, unidad y costo. Suma cada uno al inventario con costo promedio ponderado. */
+    lines?: { ingredientId: string; quantity: number; cost: number }[];
   },
 ): Expense {
   requirePerm(user, "gastos");
 
+  let lines: Expense["lines"];
+  let amount = input.amount;
+
   if (input.category === "Insumos") {
-    if (!input.stockPurchase || !input.stockPurchase.ingredientId || !(input.stockPurchase.quantity > 0)) {
-      throw new Error("Para un gasto de Insumos, elige el insumo comprado y la cantidad.");
+    if (!input.lines || input.lines.length === 0) {
+      throw new Error("Para un gasto de Insumos, agrega al menos un producto comprado.");
     }
-    if (!state().ingredients.find((i) => i.id === input.stockPurchase!.ingredientId)) {
-      throw new Error("Ese insumo ya no existe.");
-    }
+    lines = input.lines.map((l) => {
+      if (!(l.quantity > 0)) throw new Error("Cada producto necesita una cantidad mayor a cero.");
+      if (!(l.cost >= 0)) throw new Error("Cada producto necesita un costo válido.");
+      const ing = state().ingredients.find((i) => i.id === l.ingredientId);
+      if (!ing) throw new Error("Uno de los insumos ya no existe.");
+      return { ingredientId: ing.id, ingredientName: ing.name, unit: ing.unit, quantity: l.quantity, cost: l.cost };
+    });
+    amount = round2(lines.reduce((sum, l) => sum + l.cost, 0));
   }
 
-  const { stockPurchase, ...rest } = input;
   const expense: Expense = {
     id: randomUUID(),
     ts: Date.now(),
+    description: input.description,
+    amount,
+    supplier: input.supplier,
+    origin: input.origin,
+    category: input.category,
+    hasInvoice: input.hasInvoice,
     registeredBy: user.name,
-    ...rest,
+    lines,
   };
   state().expenses.push(expense);
 
-  if (stockPurchase && stockPurchase.quantity > 0) {
-    const ing = state().ingredients.find((i) => i.id === stockPurchase.ingredientId);
-    if (ing) {
-      const unitCost = round2(input.amount / stockPurchase.quantity);
+  if (lines) {
+    for (const l of lines) {
+      const ing = state().ingredients.find((i) => i.id === l.ingredientId);
+      if (!ing) continue;
+      const unitCost = round2(l.cost / l.quantity);
       const previousValue = round2(ing.stock * ing.cost);
-      const purchaseValue = round2(stockPurchase.quantity * unitCost);
-      const newStock = round2(ing.stock + stockPurchase.quantity);
+      const purchaseValue = round2(l.quantity * unitCost);
+      const newStock = round2(ing.stock + l.quantity);
       ing.cost = newStock > 0 ? round2((previousValue + purchaseValue) / newStock) : unitCost;
       ing.stock = newStock;
     }
@@ -822,6 +866,7 @@ export interface IngredientPatch {
   cost?: number;
   supplier?: string;
   area?: Ingredient["area"];
+  category?: Ingredient["category"];
   min?: number;
   stock?: number;
 }
@@ -833,6 +878,7 @@ export function updateIngredient(user: User, ingredientId: string, patch: Ingred
   if (patch.cost !== undefined) ing.cost = Math.max(0, patch.cost);
   if (patch.supplier !== undefined) ing.supplier = patch.supplier;
   if (patch.area !== undefined) ing.area = patch.area;
+  if (patch.category !== undefined) ing.category = patch.category;
   if (patch.min !== undefined) ing.min = Math.max(0, patch.min);
   if (patch.stock !== undefined) ing.stock = Math.max(0, patch.stock);
   return ing;

@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { money, fmtDateTime } from "@/lib/format";
+import { money, money2, fmtDateTime, round2 } from "@/lib/format";
 import { registerExpenseAction } from "@/lib/actions/expenses";
 import { EXPENSE_CATEGORIES, EXPENSE_ORIGINS } from "@/lib/types";
 import type { Expense, ExpenseCategory, ExpenseOrigin } from "@/lib/types";
@@ -12,6 +12,18 @@ interface IngredientOption {
   id: string;
   name: string;
   unit: string;
+}
+
+interface DraftLine {
+  key: number;
+  ingredientId: string;
+  quantity: string;
+  cost: string;
+}
+
+let lineKeySeq = 0;
+function emptyLine(): DraftLine {
+  return { key: ++lineKeySeq, ingredientId: "", quantity: "", cost: "" };
 }
 
 export default function GastosView({
@@ -28,46 +40,72 @@ export default function GastosView({
   const [origin, setOrigin] = useState<ExpenseOrigin>(EXPENSE_ORIGINS[0]);
   const [category, setCategory] = useState<ExpenseCategory>(EXPENSE_CATEGORIES[0]);
   const [hasInvoice, setHasInvoice] = useState(false);
-  const [ingredientId, setIngredientId] = useState("");
-  const [quantity, setQuantity] = useState("");
+  const [lines, setLines] = useState<DraftLine[]>([emptyLine()]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [savedMsg, setSavedMsg] = useState("");
 
-  const selectedIngredient = ingredients.find((i) => i.id === ingredientId);
+  const isInsumos = category === "Insumos";
+  const linesTotal = useMemo(
+    () => round2(lines.reduce((sum, l) => sum + (Number(l.cost) || 0), 0)),
+    [lines],
+  );
+
+  function updateLine(key: number, patch: Partial<DraftLine>) {
+    setLines((list) => list.map((l) => (l.key === key ? { ...l, ...patch } : l)));
+  }
+
+  function addLine() {
+    setLines((list) => [...list, emptyLine()]);
+  }
+
+  function removeLine(key: number) {
+    setLines((list) => (list.length > 1 ? list.filter((l) => l.key !== key) : list));
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
     setSavedMsg("");
-    const qty = Number(quantity) || 0;
-    if (category === "Insumos" && (!ingredientId || !(qty > 0))) {
-      setError("Elige el insumo comprado y la cantidad: todo gasto de Insumos entra directo al inventario.");
-      return;
+
+    let payloadLines: { ingredientId: string; quantity: number; cost: number }[] | undefined;
+    if (isInsumos) {
+      const usable = lines.filter((l) => l.ingredientId || l.quantity || l.cost);
+      if (usable.length === 0) {
+        setError("Agrega al menos un producto comprado: todo gasto de Insumos entra directo al inventario.");
+        return;
+      }
+      for (const l of usable) {
+        if (!l.ingredientId || !(Number(l.quantity) > 0) || !(Number(l.cost) >= 0)) {
+          setError("Revisa cada producto: necesita insumo, cantidad y costo.");
+          return;
+        }
+      }
+      payloadLines = usable.map((l) => ({ ingredientId: l.ingredientId, quantity: Number(l.quantity), cost: Number(l.cost) }));
     }
+
     setBusy(true);
     const res = await registerExpenseAction({
       description,
-      amount: Number(amount) || 0,
+      amount: isInsumos ? linesTotal : Number(amount) || 0,
       supplier,
       origin,
       category,
       hasInvoice,
-      stockPurchase: category === "Insumos" ? { ingredientId, quantity: qty } : undefined,
+      lines: payloadLines,
     });
     setBusy(false);
     if (!res.ok) {
       setError(res.error);
       return;
     }
-    if (category === "Insumos") {
-      setSavedMsg(`Se sumaron ${qty} ${selectedIngredient?.unit ?? ""} de ${selectedIngredient?.name} al inventario.`);
+    if (isInsumos) {
+      setSavedMsg(`Se sumaron ${payloadLines!.length} producto(s) al inventario por un total de ${money(linesTotal)}.`);
     }
     setDescription("");
     setAmount("");
     setHasInvoice(false);
-    setIngredientId("");
-    setQuantity("");
+    setLines([emptyLine()]);
     router.refresh();
   }
 
@@ -87,14 +125,18 @@ export default function GastosView({
             <label htmlFor="amount" className="text-sm font-semibold text-(--muted)">
               Monto
             </label>
-            <input
-              id="amount"
-              className="input"
-              inputMode="decimal"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ""))}
-              required
-            />
+            {isInsumos ? (
+              <div className="input flex items-center font-semibold">{money(linesTotal)}</div>
+            ) : (
+              <input
+                id="amount"
+                className="input"
+                inputMode="decimal"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ""))}
+                required
+              />
+            )}
           </div>
           <div className="flex flex-col gap-1.5 flex-1 min-w-[180px]">
             <label htmlFor="supplier" className="text-sm font-semibold text-(--muted)">
@@ -144,45 +186,74 @@ export default function GastosView({
           <span>Tiene factura</span>
         </label>
 
-        {category === "Insumos" && (
+        {isInsumos && (
           <div className="flex flex-col gap-3 p-3 rounded-xl bg-(--teal-t)">
-            <p className="text-sm font-semibold text-(--teal)">Este gasto entra directo al inventario</p>
-            <div className="flex gap-4 flex-wrap">
-              <div className="flex flex-col gap-1.5 flex-1 min-w-[200px]">
-                <label htmlFor="ingrediente" className="text-sm font-semibold text-(--muted)">
-                  Insumo comprado
-                </label>
-                <select
-                  id="ingrediente"
-                  className="input"
-                  value={ingredientId}
-                  onChange={(e) => setIngredientId(e.target.value)}
-                  required
-                >
-                  <option value="">Elige un insumo…</option>
-                  {ingredients.map((i) => (
-                    <option key={i.id} value={i.id}>
-                      {i.name} ({i.unit})
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="flex flex-col gap-1.5 flex-1 min-w-[140px]">
-                <label htmlFor="cantidad" className="text-sm font-semibold text-(--muted)">
-                  Cantidad comprada {selectedIngredient ? `(${selectedIngredient.unit})` : ""}
-                </label>
-                <input
-                  id="cantidad"
-                  className="input"
-                  inputMode="decimal"
-                  value={quantity}
-                  onChange={(e) => setQuantity(e.target.value.replace(/[^0-9.]/g, ""))}
-                  required
-                />
-              </div>
+            <p className="text-sm font-semibold text-(--teal)">
+              Este gasto entra directo al inventario. Agrega un renglón por cada producto del ticket (como cuando llegas de Sam&apos;s con varios productos).
+            </p>
+            <div className="flex flex-col gap-2">
+              {lines.map((l, idx) => {
+                const ing = ingredients.find((i) => i.id === l.ingredientId);
+                return (
+                  <div key={l.key} className="flex gap-2 flex-wrap items-end">
+                    <div className="flex flex-col gap-1.5 flex-[2] min-w-[200px]">
+                      {idx === 0 && <label className="text-xs font-semibold text-(--muted)">Producto</label>}
+                      <select
+                        className="input"
+                        value={l.ingredientId}
+                        onChange={(e) => updateLine(l.key, { ingredientId: e.target.value })}
+                      >
+                        <option value="">Elige un insumo…</option>
+                        {ingredients.map((i) => (
+                          <option key={i.id} value={i.id}>
+                            {i.name} ({i.unit})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="flex flex-col gap-1.5 flex-1 min-w-[110px]">
+                      {idx === 0 && (
+                        <label className="text-xs font-semibold text-(--muted)">Cantidad{ing ? ` (${ing.unit})` : ""}</label>
+                      )}
+                      <input
+                        className="input"
+                        inputMode="decimal"
+                        placeholder="Cantidad"
+                        value={l.quantity}
+                        onChange={(e) => updateLine(l.key, { quantity: e.target.value.replace(/[^0-9.]/g, "") })}
+                      />
+                    </div>
+                    <div className="flex flex-col gap-1.5 flex-1 min-w-[110px]">
+                      {idx === 0 && <label className="text-xs font-semibold text-(--muted)">Costo</label>}
+                      <input
+                        className="input"
+                        inputMode="decimal"
+                        placeholder="Costo"
+                        value={l.cost}
+                        onChange={(e) => updateLine(l.key, { cost: e.target.value.replace(/[^0-9.]/g, "") })}
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-sm"
+                      onClick={() => removeLine(l.key)}
+                      disabled={lines.length === 1}
+                      aria-label="Quitar producto"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <button type="button" className="btn btn-sm" onClick={addLine}>
+                + Agregar producto
+              </button>
+              <p className="text-sm font-semibold">Total del pedido: {money2(linesTotal)}</p>
             </div>
             <p className="text-xs text-(--muted)">
-              Suma esa cantidad al inventario y recalcula el costo del insumo con lo pagado.
+              Cada renglón suma esa cantidad al inventario y recalcula el costo del insumo con lo pagado.
             </p>
           </div>
         )}
@@ -198,15 +269,26 @@ export default function GastosView({
         <p className="label">Gastos recientes</p>
         {expenses.length === 0 && <p className="text-(--muted)">Todavía no hay gastos registrados.</p>}
         {expenses.map((e) => (
-          <div key={e.id} className="flex justify-between gap-2 py-2 border-b border-(--line) text-sm">
-            <div>
-              <div className="font-medium">{e.description}</div>
-              <div className="text-(--muted) text-xs">
-                {fmtDateTime(e.ts)} · {e.supplier} · {e.origin} · {e.category}
-                {e.hasInvoice ? " · con factura" : " · sin factura"} · {e.registeredBy}
+          <div key={e.id} className="flex flex-col gap-1 py-2 border-b border-(--line) text-sm">
+            <div className="flex justify-between gap-2">
+              <div>
+                <div className="font-medium">{e.description}</div>
+                <div className="text-(--muted) text-xs">
+                  {fmtDateTime(e.ts)} · {e.supplier} · {e.origin} · {e.category}
+                  {e.hasInvoice ? " · con factura" : " · sin factura"} · {e.registeredBy}
+                </div>
               </div>
+              <div className="font-semibold whitespace-nowrap">{money(e.amount)}</div>
             </div>
-            <div className="font-semibold">{money(e.amount)}</div>
+            {e.lines && e.lines.length > 0 && (
+              <ul className="text-xs text-(--muted) pl-3 list-disc">
+                {e.lines.map((l, i) => (
+                  <li key={i}>
+                    {l.ingredientName}: {l.quantity} {l.unit} · {money2(l.cost)}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         ))}
       </div>

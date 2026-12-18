@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/session";
-import { can, listIngredients } from "@/lib/store";
+import { can, listIngredients, listProductMargins } from "@/lib/store";
 import { SUPPLIERS } from "@/lib/seed";
 import InsumosView from "@/components/insumos-view";
 
@@ -9,5 +9,11 @@ export default async function InsumosPage() {
   if (!user) redirect("/");
   if (!can(user, "inventario")) redirect("/sin-permisos");
 
-  return <InsumosView ingredients={listIngredients()} suppliers={SUPPLIERS} />;
+  return (
+    <InsumosView
+      ingredients={listIngredients()}
+      suppliers={SUPPLIERS}
+      margins={listProductMargins(user)}
+    />
+  );
 }
