@@ -923,7 +923,7 @@ export const MODIFIER_GROUPS_REAL: ModifierGroup[] = [
       { name: "Corona", priceDelta: 0, recipe: [["cervezaCorona", 1]] as RecipeAdjust[] },
     ] },
   { id: "estiloCerveza", name: "¿Cómo la quiere?", type: "one", required: true, options: [
-      { name: "Tarro michelado (limón y sal)", priceDelta: 0, recipe: [["limones", 10], ["sal", 1]] as RecipeAdjust[] },
+      { name: "Tarro michelado (limón y sal)", priceDelta: 10, recipe: [["limones", 10], ["sal", 1]] as RecipeAdjust[] },
       { name: "Sin tarro", priceDelta: 0 },
     ] },
   { id: "licorTrago", name: "Licor", type: "one", required: true, options: [
@@ -1116,7 +1116,7 @@ export function seedProductsReal(): Product[] {
     ["cafeEspressoSencillo", "Espresso sencillo", "Café", 42, [["agua", 60], ["cafe", 7.5]] as RecipeAdjust[], ["extraCafe", "shotLecheExtra"]],
     ["cafeExpressoDoble", "Expresso doble", "Café", 50, [["agua", 60], ["cafe", 15]] as RecipeAdjust[], ["extraCafe", "shotLecheExtra"]],
     ["cafeExpressoAmericano", "Espresso Americano", "Café", 50, [["agua", 270], ["cafe", 7.5]] as RecipeAdjust[], ["tamCafeExpressoAmericano", "extraCafe", "shotLecheExtra"]],
-    ["cafeCapuchino", "Capuchino", "Café", 50, [["agua", 70], ["cafe", 7.5], ["leche", 150]] as RecipeAdjust[], ["lecheYTamCafeCapuchino", "extraCafe"]],
+    ["cafeCapuchino", "Capuchino", "Café", 70, [["agua", 70], ["cafe", 7.5], ["leche", 150]] as RecipeAdjust[], ["lecheYTamCafeCapuchino", "extraCafe"]],
     ["cafeLatte", "Latte", "Café", 70, [["agua", 70], ["cafe", 7.5], ["leche", 150]] as RecipeAdjust[], ["lecheYTamCafeLatte", "extraCafe"]],
     ["cafeMocha", "Mocha", "Café", 70, [["agua", 70], ["cafe", 7.5], ["leche", 150], ["polvoDeChocolate", 22]] as RecipeAdjust[], ["lecheYTamMochaNormal", "extraCafe"]],
     ["cafeMochaBlanco", "Mocha blanco", "Café", 70, [["agua", 70], ["cafe", 7.5], ["leche", 150], ["polvoDeChocolateBlanco", 22]] as RecipeAdjust[], ["lecheYTamMochaBlanco", "extraCafe"]],

@@ -139,7 +139,11 @@ export default function ProductModal({
                       }`}
                     >
                       {o.name}
-                      {o.priceDelta ? ` +$${o.priceDelta}` : ""}
+                      {g.type === "one"
+                        ? ` · ${money(product.price + o.priceDelta)}`
+                        : o.priceDelta
+                          ? ` +$${o.priceDelta}`
+                          : ""}
                     </button>
                   );
                 })}
