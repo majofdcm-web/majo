@@ -87,15 +87,21 @@ export interface User {
   pinHash: string;
 }
 
-export type PaymentMethod = "efectivo" | "tarjeta" | "transferencia";
+export type PaymentMethod = "efectivo" | "tarjeta_credito" | "tarjeta_debito" | "vales";
 
 export const PAYMENT_LABEL: Record<PaymentMethod, string> = {
   efectivo: "Efectivo",
-  tarjeta: "Tarjeta · Mercado Pago",
-  transferencia: "Transferencia",
+  tarjeta_credito: "Tarjeta de crédito",
+  tarjeta_debito: "Tarjeta de débito",
+  vales: "Vales",
 };
 
 export const CARD_COMMISSION = 0.05;
+
+/** Crédito y débito cobran comisión de la terminal; vales y efectivo no. */
+export function hasCommission(method: PaymentMethod): boolean {
+  return method === "tarjeta_credito" || method === "tarjeta_debito";
+}
 
 /** Modificador de receta: cuánto suma/resta de un insumo (negativo = descuenta menos). */
 export type RecipeAdjust = [ingredientId: string, qtyPerUnit: number];
@@ -212,7 +218,6 @@ export const EXPENSE_ORIGINS = [
   "Mercado Pago",
   "Tarjeta de débito",
   "Transferencia",
-  "Dinero personal de Majo",
 ] as const;
 export type ExpenseOrigin = (typeof EXPENSE_ORIGINS)[number];
 

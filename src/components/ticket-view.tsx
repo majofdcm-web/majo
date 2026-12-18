@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { money, money2, fmtDateTime } from "@/lib/format";
-import { DELIVERY_MODE_LABEL, PAYMENT_LABEL } from "@/lib/types";
+import { DELIVERY_MODE_LABEL, PAYMENT_LABEL, hasCommission } from "@/lib/types";
 import type { Sale } from "@/lib/types";
 
 export default function TicketView({ sale }: { sale: Sale }) {
@@ -56,7 +56,7 @@ export default function TicketView({ sale }: { sale: Sale }) {
           <span>{money(sale.total)}</span>
         </div>
         <Row l="Método" r={PAYMENT_LABEL[sale.method]} />
-        {sale.method === "tarjeta" && <Row l="Comisión (5%)" r={money2(sale.commission)} />}
+        {hasCommission(sale.method) && <Row l="Comisión (5%)" r={money2(sale.commission)} />}
         <div className="text-center mt-3">¡Gracias por tu visita!</div>
       </div>
     </div>

@@ -6,9 +6,9 @@ import { money, money2 } from "@/lib/format";
 import { authorizeDiscountAction, payOrderAction } from "@/lib/actions/sales";
 import AuthModal from "@/components/auth-modal";
 import type { Order, PaymentMethod } from "@/lib/types";
-import { PAYMENT_LABEL } from "@/lib/types";
+import { PAYMENT_LABEL, hasCommission, CARD_COMMISSION } from "@/lib/types";
 
-const METHODS: PaymentMethod[] = ["efectivo", "tarjeta", "transferencia"];
+const METHODS: PaymentMethod[] = ["efectivo", "tarjeta_credito", "tarjeta_debito", "vales"];
 
 export default function CobroView({ order, tableName }: { order: Order; tableName: string }) {
   const router = useRouter();
@@ -24,7 +24,7 @@ export default function CobroView({ order, tableName }: { order: Order; tableNam
   const tip = Math.max(0, Number(tipStr) || 0);
   const discount = Math.max(0, Number(discountStr) || 0);
   const total = Math.max(0, subtotal - discount + tip);
-  const commission = method === "tarjeta" ? Math.round(total * 0.05 * 100) / 100 : 0;
+  const commission = hasCommission(method) ? Math.round(total * CARD_COMMISSION * 100) / 100 : 0;
 
   async function finish(discountAuthorizerId: string | null) {
     setBusy(true);
@@ -96,7 +96,7 @@ export default function CobroView({ order, tableName }: { order: Order; tableNam
               </button>
             ))}
           </div>
-          {method === "tarjeta" && (
+          {hasCommission(method) && (
             <p className="text-xs text-(--muted) mt-2">
               Se cobra 5% de comisión sobre el total (incluye propina): {money2(commission)}
             </p>

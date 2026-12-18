@@ -130,6 +130,7 @@ export function seedIngredientsReal(): Ingredient[] {
     ["rolCanela", "Rol de canela", "pz", 0, "Otro", "Barra", 0, 0],
     ["danesaGuayaba", "Danesa de guayaba", "pz", 0, "Otro", "Barra", 0, 0],
     ["chocolatin", "Chocolatín", "pz", 0, "Otro", "Barra", 0, 0],
+    ["ventanaDeNuez", "Ventana de nuez", "pz", 0, "Otro", "Barra", 0, 0],
     ["panOroweat", "Pan Oroweat", "pz", 0, "Otro", "Cocina", 3, 0.6],
     ["pastel", "Pastel", "pz", 0, "Otro", "Cocina", 0, 0],
     ["pepino", "Pepino", "g", 0, "Otro", "Cocina", 1700, 340.0],
@@ -336,6 +337,9 @@ export const MODIFIER_GROUPS_REAL: ModifierGroup[] = [
     ] },
   { id: "ingChocolatin", name: "Ingredientes", type: "many", required: false, options: [
       { name: "Chocolatín", priceDelta: 0, recipe: [["chocolatin", 1]] as RecipeAdjust[], defaultChecked: true },
+    ] },
+  { id: "ingVentanaDeNuez", name: "Ingredientes", type: "many", required: false, options: [
+      { name: "Ventana de nuez", priceDelta: 0, recipe: [["ventanaDeNuez", 1]] as RecipeAdjust[], defaultChecked: true },
     ] },
   { id: "ingHuevosALaMexicana", name: "Ingredientes", type: "many", required: false, options: [
       { name: "Huevo", priceDelta: 0, recipe: [["huevo", 2]] as RecipeAdjust[], defaultChecked: true },
@@ -860,9 +864,20 @@ export const MODIFIER_GROUPS_REAL: ModifierGroup[] = [
       { name: "Revuelto", priceDelta: 0 },
     ] },
   { id: "proteinaPersonal", name: "Proteína", type: "one", required: true, options: [
-      { name: "Arrachera", priceDelta: 0, recipeOverride: [["arrachera", 200], ["frijolNegro", 50], ["sal", 0.35], ["pimienta", 0.35], ["lechuga", 20], ["jitomateCherry", 20], ["germen", 10], ["pepino", 10], ["totopos", 30], ["salsaRojaOVerde", 40], ["cremaAlpura", 15], ["quesoPanela", 10]] as RecipeAdjust[] },
-      { name: "Pechuga de pollo", priceDelta: 0, recipeOverride: [["pollo", 200], ["frijolNegro", 50], ["sal", 0.35], ["pimienta", 0.35], ["lechuga", 20], ["jitomateCherry", 20], ["germen", 10], ["pepino", 10], ["totopos", 30], ["salsaRojaOVerde", 40], ["cremaAlpura", 15], ["quesoPanela", 10]] as RecipeAdjust[] },
-      { name: "Costilla", priceDelta: 0, recipeOverride: [["costilla", 200], ["frijolNegro", 50], ["sal", 0.35], ["pimienta", 0.35], ["lechuga", 20], ["jitomateCherry", 20], ["germen", 10], ["pepino", 10], ["totopos", 30], ["salsaRojaOVerde", 40], ["cremaAlpura", 15], ["quesoPanela", 10]] as RecipeAdjust[] },
+      { name: "Arrachera", priceDelta: 0, recipe: [["arrachera", 200]] as RecipeAdjust[] },
+      { name: "Pechuga de pollo", priceDelta: 0, recipe: [["pollo", 200]] as RecipeAdjust[] },
+      { name: "Costilla", priceDelta: 0, recipe: [["costilla", 200]] as RecipeAdjust[] },
+    ] },
+  { id: "platoPersonal", name: "¿Con qué lo acompañamos?", type: "one", required: true, options: [
+      { name: "Chilaquiles", priceDelta: 0, recipeOverride: [["totopos", 30], ["salsaRojaOVerde", 40], ["cremaAlpura", 15], ["quesoPanela", 10], ["frijolNegro", 50]] as RecipeAdjust[] },
+      { name: "Enchiladas", priceDelta: 0, recipeOverride: [["tortillas", 75], ["salsaVerde", 40], ["cremaAlpura", 15], ["quesoPanela", 10], ["frijolNegro", 50]] as RecipeAdjust[] },
+      { name: "Ensalada", priceDelta: 0, recipeOverride: [["lechuga", 40], ["jitomateCherry", 40], ["germen", 20], ["pepino", 20], ["cremaAlpura", 15], ["quesoPanela", 10], ["frijolNegro", 50]] as RecipeAdjust[] },
+      { name: "Solo frijolitos", priceDelta: 0, recipeOverride: [["frijolNegro", 120]] as RecipeAdjust[] },
+    ] },
+  { id: "bebidaPersonal", name: "Bebida", type: "one", required: true, options: [
+      { name: "Refresco", priceDelta: 0, recipe: [["refrescoCocaRegular", 1]] as RecipeAdjust[] },
+      { name: "Café", priceDelta: 0, recipe: [["agua", 270], ["cafe", 7.5]] as RecipeAdjust[] },
+      { name: "Limonada", priceDelta: 0, recipe: [["aguaMineral", 150], ["limones", 60]] as RecipeAdjust[] },
     ] },
     { id: "panClasica", name: "Tipo de pan", type: "one", required: true, options: [
       { name: "Baguette", priceDelta: 0, recipeOverride: [["baguette", 1]] as RecipeAdjust[] },
@@ -1060,7 +1075,7 @@ export const MODIFIER_GROUPS_REAL: ModifierGroup[] = [
 
 export function seedProductsReal(): Product[] {
   const rows: [string, string, string, number, RecipeAdjust[], string[]][] = [
-    ["comidaDeEmpleado", "Comida de empleado", "Personal", 0, [["arrachera", 200], ["frijolNegro", 50], ["sal", 0.35], ["pimienta", 0.35], ["lechuga", 20], ["jitomateCherry", 20], ["germen", 10], ["pepino", 10], ["totopos", 30], ["salsaRojaOVerde", 40], ["cremaAlpura", 15], ["quesoPanela", 10]] as RecipeAdjust[], ["proteinaPersonal"]],
+    ["comidaDeEmpleado", "Comida de empleado", "Personal", 65, [["sal", 0.35], ["pimienta", 0.35]] as RecipeAdjust[], ["proteinaPersonal", "platoPersonal", "bebidaPersonal"]],
     ["panMasaMadre", "Pan gourmet de masa madre", "Pan de la casa", 64, [] as RecipeAdjust[], ["ingPanMasaMadre"]],
     ["panDulce", "Pan dulce", "Pan de la casa", 35, [] as RecipeAdjust[], ["ingPanDulce"]],
     ["croissantAlmendra", "Croissant de almendra", "Pan de la casa", 55, [] as RecipeAdjust[], ["ingCroissantAlmendra"]],
@@ -1069,6 +1084,7 @@ export function seedProductsReal(): Product[] {
     ["rolCanela", "Rol de canela", "Pan de la casa", 48, [] as RecipeAdjust[], ["ingRolCanela"]],
     ["danesaGuayaba", "Danesa de guayaba", "Pan de la casa", 48, [] as RecipeAdjust[], ["ingDanesaGuayaba"]],
     ["chocolatin", "Chocolatín", "Pan de la casa", 45, [] as RecipeAdjust[], ["ingChocolatin"]],
+    ["ventanaDeNuez", "Ventana de nuez", "Pan de la casa", 52, [] as RecipeAdjust[], ["ingVentanaDeNuez"]],
     ["huevosALaMexicana", "Huevos a la mexicana", "Huevos al gusto", 105, [] as RecipeAdjust[], ["combo", "comboCaliente", "comboFrio", "ingHuevosALaMexicana", "extras"]],
     ["huevosConJamon", "Huevos con jamón", "Huevos al gusto", 105, [] as RecipeAdjust[], ["combo", "comboCaliente", "comboFrio", "ingHuevosConJamon", "extras"]],
     ["huevosRevueltosOEstrellados", "Huevos revueltos o estrellados", "Huevos al gusto", 105, [] as RecipeAdjust[], ["combo", "comboCaliente", "comboFrio", "ingHuevosRevueltosOEstrellados", "extras"]],

@@ -7,8 +7,9 @@ import { closeShiftAction, openShiftAction } from "@/lib/actions/shift";
 
 interface ShiftNumbers {
   cashSales: number;
-  card: number;
-  transfer: number;
+  cardCredito: number;
+  cardDebito: number;
+  vales: number;
   cashExpenses: number;
   tipCard: number;
   tipCash: number;
@@ -95,8 +96,9 @@ export default function CorteView({
 
       <div className="card grid gap-3 grid-cols-2 sm:grid-cols-3 max-w-2xl">
         <Kpi label="Ventas efectivo" value={money(numbers.cashSales)} />
-        <Kpi label="Ventas tarjeta" value={money(numbers.card)} />
-        <Kpi label="Ventas transferencia" value={money(numbers.transfer)} />
+        <Kpi label="Ventas tarjeta crédito" value={money(numbers.cardCredito)} />
+        <Kpi label="Ventas tarjeta débito" value={money(numbers.cardDebito)} />
+        <Kpi label="Ventas vales" value={money(numbers.vales)} />
         <Kpi label="Gastos de caja" value={money(numbers.cashExpenses)} />
         <Kpi label="Propina tarjeta pagada" value={money(numbers.tipCard)} />
         <Kpi label="Comisión Mercado Pago" value={money(numbers.commission)} />

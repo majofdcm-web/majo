@@ -33,7 +33,7 @@ import type {
   Table,
   User,
 } from "@/lib/types";
-import { DEFAULT_ROLE_PERMS } from "@/lib/types";
+import { DEFAULT_ROLE_PERMS, hasCommission, CARD_COMMISSION } from "@/lib/types";
 
 interface AppState {
   users: User[];
@@ -148,7 +148,7 @@ function demoSale(st: AppState, input: {
     tip,
     total,
     method: input.method,
-    commission: input.method === "tarjeta" ? round2(total * 0.05) : 0,
+    commission: hasCommission(input.method) ? round2(total * CARD_COMMISSION) : 0,
     cost: round2(cost),
     deliveryMode: "aqui",
   };
@@ -223,7 +223,7 @@ function seedState(): AppState {
       cashierName: "Caja",
       items: [demoLine(st, "cafeCapuchino", 1, "listo"), demoLine(st, "molletesClasicos", 1, "listo")],
       tip: 20,
-      method: "tarjeta",
+      method: "tarjeta_credito",
     }),
     demoSale(st, {
       ts: shiftStart + 90 * 60000,
@@ -231,7 +231,7 @@ function seedState(): AppState {
       waiterName: "Mesero 1",
       cashierName: "Caja",
       items: [demoLine(st, "cerveza", 2, "listo")],
-      method: "transferencia",
+      method: "vales",
     }),
   );
   for (const sale of st.sales) deductInventoryInto(st, sale.items, -1);
@@ -612,7 +612,7 @@ export function payOrder(user: User, orderId: string, input: PayOrderInput): Sal
   const subtotal = order.items.reduce((a, i) => a + i.unitPrice * i.qty, 0);
   const total = subtotal - input.discount + input.tip;
   const cost = order.items.reduce((a, i) => a + i.unitCost * i.qty, 0);
-  const commission = input.method === "tarjeta" ? round2(total * 0.05) : 0;
+  const commission = hasCommission(input.method) ? round2(total * CARD_COMMISSION) : 0;
 
   state().folio += 1;
   const sale: Sale = {
@@ -726,8 +726,9 @@ export function shiftNumbers(shift: Shift) {
     sales,
     expenses,
     cashSales,
-    card: byMethod("tarjeta"),
-    transfer: byMethod("transferencia"),
+    cardCredito: byMethod("tarjeta_credito"),
+    cardDebito: byMethod("tarjeta_debito"),
+    vales: byMethod("vales"),
     cashExpenses,
     tipCard,
     tipCash,
