@@ -314,32 +314,16 @@ export const MODIFIER_GROUPS_REAL: ModifierGroup[] = [
       { name: "Mediano", priceDelta: 0, recipeOverride: [["agua", 270], ["cafe", 7.5]] as RecipeAdjust[] },
       { name: "Grande", priceDelta: 4, recipeOverride: [["agua", 540], ["cafe", 15]] as RecipeAdjust[] },
     ] },
-  { id: "ingPanMasaMadre", name: "Ingredientes", type: "many", required: false, options: [
-      { name: "Pan Masa Madre", priceDelta: 0, recipe: [["panMasaMadre", 1]] as RecipeAdjust[], defaultChecked: true },
-    ] },
-  { id: "ingPanDulce", name: "Ingredientes", type: "many", required: false, options: [
-      { name: "Pan Dulce", priceDelta: 0, recipe: [["panDulce", 1]] as RecipeAdjust[], defaultChecked: true },
-    ] },
-  { id: "ingCroissantAlmendra", name: "Ingredientes", type: "many", required: false, options: [
-      { name: "Croissant de almendra", priceDelta: 0, recipe: [["croissantAlmendra", 1]] as RecipeAdjust[], defaultChecked: true },
-    ] },
-  { id: "ingRolFrutosRojosMascarpone", name: "Ingredientes", type: "many", required: false, options: [
-      { name: "Rol de frutos rojos con queso mascarpone", priceDelta: 0, recipe: [["rolFrutosRojosMascarpone", 1]] as RecipeAdjust[], defaultChecked: true },
-    ] },
-  { id: "ingAnushkaCremaPastelera", name: "Ingredientes", type: "many", required: false, options: [
-      { name: "Anushka de crema pastelera", priceDelta: 0, recipe: [["anushkaCremaPastelera", 1]] as RecipeAdjust[], defaultChecked: true },
-    ] },
-  { id: "ingRolCanela", name: "Ingredientes", type: "many", required: false, options: [
-      { name: "Rol de canela", priceDelta: 0, recipe: [["rolCanela", 1]] as RecipeAdjust[], defaultChecked: true },
-    ] },
-  { id: "ingDanesaGuayaba", name: "Ingredientes", type: "many", required: false, options: [
-      { name: "Danesa de guayaba", priceDelta: 0, recipe: [["danesaGuayaba", 1]] as RecipeAdjust[], defaultChecked: true },
-    ] },
-  { id: "ingChocolatin", name: "Ingredientes", type: "many", required: false, options: [
-      { name: "Chocolatín", priceDelta: 0, recipe: [["chocolatin", 1]] as RecipeAdjust[], defaultChecked: true },
-    ] },
-  { id: "ingVentanaDeNuez", name: "Ingredientes", type: "many", required: false, options: [
-      { name: "Ventana de nuez", priceDelta: 0, recipe: [["ventanaDeNuez", 1]] as RecipeAdjust[], defaultChecked: true },
+  { id: "tipoPanDeLaCasa", name: "¿Cuál pan?", type: "one", required: true, options: [
+      { name: "Pan de masa madre", priceDelta: 0, recipeOverride: [["panMasaMadre", 1]] as RecipeAdjust[] },
+      { name: "Pan dulce", priceDelta: 0, recipeOverride: [["panDulce", 1]] as RecipeAdjust[] },
+      { name: "Croissant de almendra", priceDelta: 0, recipeOverride: [["croissantAlmendra", 1]] as RecipeAdjust[] },
+      { name: "Rol de frutos rojos con queso mascarpone", priceDelta: 0, recipeOverride: [["rolFrutosRojosMascarpone", 1]] as RecipeAdjust[] },
+      { name: "Anushka de crema pastelera", priceDelta: 0, recipeOverride: [["anushkaCremaPastelera", 1]] as RecipeAdjust[] },
+      { name: "Rol de canela", priceDelta: 0, recipeOverride: [["rolCanela", 1]] as RecipeAdjust[] },
+      { name: "Danesa de guayaba", priceDelta: 0, recipeOverride: [["danesaGuayaba", 1]] as RecipeAdjust[] },
+      { name: "Chocolatín", priceDelta: 0, recipeOverride: [["chocolatin", 1]] as RecipeAdjust[] },
+      { name: "Ventana de nuez", priceDelta: 0, recipeOverride: [["ventanaDeNuez", 1]] as RecipeAdjust[] },
     ] },
   { id: "ingHuevosALaMexicana", name: "Ingredientes", type: "many", required: false, options: [
       { name: "Huevo", priceDelta: 0, recipe: [["huevo", 2]] as RecipeAdjust[], defaultChecked: true },
@@ -1076,15 +1060,7 @@ export const MODIFIER_GROUPS_REAL: ModifierGroup[] = [
 export function seedProductsReal(): Product[] {
   const rows: [string, string, string, number, RecipeAdjust[], string[]][] = [
     ["comidaDeEmpleado", "Comida de empleado", "Personal", 65, [["sal", 0.35], ["pimienta", 0.35]] as RecipeAdjust[], ["proteinaPersonal", "platoPersonal", "bebidaPersonal"]],
-    ["panMasaMadre", "Pan gourmet de masa madre", "Pan de la casa", 64, [] as RecipeAdjust[], ["ingPanMasaMadre"]],
-    ["panDulce", "Pan dulce", "Pan de la casa", 35, [] as RecipeAdjust[], ["ingPanDulce"]],
-    ["croissantAlmendra", "Croissant de almendra", "Pan de la casa", 55, [] as RecipeAdjust[], ["ingCroissantAlmendra"]],
-    ["rolFrutosRojosMascarpone", "Rol de frutos rojos con queso mascarpone", "Pan de la casa", 58, [] as RecipeAdjust[], ["ingRolFrutosRojosMascarpone"]],
-    ["anushkaCremaPastelera", "Anushka de crema pastelera", "Pan de la casa", 52, [] as RecipeAdjust[], ["ingAnushkaCremaPastelera"]],
-    ["rolCanela", "Rol de canela", "Pan de la casa", 48, [] as RecipeAdjust[], ["ingRolCanela"]],
-    ["danesaGuayaba", "Danesa de guayaba", "Pan de la casa", 48, [] as RecipeAdjust[], ["ingDanesaGuayaba"]],
-    ["chocolatin", "Chocolatín", "Pan de la casa", 45, [] as RecipeAdjust[], ["ingChocolatin"]],
-    ["ventanaDeNuez", "Ventana de nuez", "Pan de la casa", 52, [] as RecipeAdjust[], ["ingVentanaDeNuez"]],
+    ["panMasaMadre", "Pan de masa madre", "Pan de la casa", 65, [] as RecipeAdjust[], ["tipoPanDeLaCasa"]],
     ["huevosALaMexicana", "Huevos a la mexicana", "Huevos al gusto", 105, [] as RecipeAdjust[], ["combo", "comboCaliente", "comboFrio", "ingHuevosALaMexicana", "extras"]],
     ["huevosConJamon", "Huevos con jamón", "Huevos al gusto", 105, [] as RecipeAdjust[], ["combo", "comboCaliente", "comboFrio", "ingHuevosConJamon", "extras"]],
     ["huevosRevueltosOEstrellados", "Huevos revueltos o estrellados", "Huevos al gusto", 105, [] as RecipeAdjust[], ["combo", "comboCaliente", "comboFrio", "ingHuevosRevueltosOEstrellados", "extras"]],
