@@ -36,35 +36,50 @@ function CategoryAccordion({
   const initialCat = entries.find(([, opts]) => opts.some((o) => o.name === selectedName))?.[0];
   const [openCat, setOpenCat] = useState<string | undefined>(initialCat);
 
+  // La categoría (ej. "Grande") puede traer su propio extra sobre la categoría base (ej. "Mediano").
+  // Se usa el menor priceDelta de cada categoría como su "costo de tamaño", para que las opciones
+  // de adentro (ej. tipo de leche) siempre muestren su propio extra sin mezclarse con el del tamaño.
+  const categoryBaseDelta = new Map<string, number>();
+  for (const [cat, opts] of entries) {
+    categoryBaseDelta.set(cat, Math.min(...opts.map((o) => o.priceDelta)));
+  }
+
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap gap-2">
-        {entries.map(([cat]) => (
-          <button
-            key={cat}
-            onClick={() => setOpenCat(cat)}
-            className={`min-h-11 px-3.5 rounded-xl border ${
-              openCat === cat ? "bg-(--teal-t) border-2 border-(--teal) text-(--teal) font-semibold" : "border-(--line) bg-white"
-            }`}
-          >
-            {cat}
-          </button>
-        ))}
+        {entries.map(([cat]) => {
+          const catDelta = categoryBaseDelta.get(cat) ?? 0;
+          return (
+            <button
+              key={cat}
+              onClick={() => setOpenCat(cat)}
+              className={`min-h-11 px-3.5 rounded-xl border ${
+                openCat === cat ? "bg-(--teal-t) border-2 border-(--teal) text-(--teal) font-semibold" : "border-(--line) bg-white"
+              }`}
+            >
+              {cat}
+              {catDelta ? ` +$${catDelta}` : ""}
+            </button>
+          );
+        })}
       </div>
       {openCat && (
         <div className="flex flex-wrap gap-2 pl-3 border-l-2 border-(--teal-t)">
-          {categories.get(openCat)!.map((o) => (
-            <button
-              key={o.name}
-              onClick={() => onSelect(o.name)}
-              className={`min-h-11 px-3.5 rounded-xl border ${
-                selectedName === o.name ? "bg-(--teal-t) border-2 border-(--teal) text-(--teal) font-semibold" : "border-(--line) bg-white"
-              }`}
-            >
-              {o.label}
-              {o.priceDelta ? ` +$${o.priceDelta}` : ""}
-            </button>
-          ))}
+          {categories.get(openCat)!.map((o) => {
+            const ownDelta = o.priceDelta - (categoryBaseDelta.get(openCat) ?? 0);
+            return (
+              <button
+                key={o.name}
+                onClick={() => onSelect(o.name)}
+                className={`min-h-11 px-3.5 rounded-xl border ${
+                  selectedName === o.name ? "bg-(--teal-t) border-2 border-(--teal) text-(--teal) font-semibold" : "border-(--line) bg-white"
+                }`}
+              >
+                {o.label}
+                {ownDelta ? ` +$${ownDelta}` : ""}
+              </button>
+            );
+          })}
         </div>
       )}
     </div>
