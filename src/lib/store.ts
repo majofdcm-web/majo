@@ -1,6 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { verifyPin } from "@/lib/pin";
+import { isGroupActive } from "@/lib/modifier-deps";
 import {
   MODIFIER_GROUPS_REAL,
   seedIngredientsReal,
@@ -57,13 +58,12 @@ interface AppState {
 
 /** Para datos de prueba: si el producto tiene un grupo de modificadores
  * obligatorio (tamaño, tipo de pan, combo...), elige la primera opción. */
-/** Grupos cuyas opciones solo cuentan si antes se eligió "Combo (+$60)" en el grupo "combo". */
-const COMBO_DEPENDENT_IDS = new Set(["comboCaliente", "comboFrio"]);
-
 function defaultSelection(st: AppState, product: Product): SelectedModifier[] {
   const sel: SelectedModifier[] = [];
+  const availableGroupIds = new Set(product.modifierGroupIds);
+  const firstSelected = (gid: string) => sel.find((m) => m.groupId === gid)?.name;
   for (const gid of product.modifierGroupIds) {
-    if (COMBO_DEPENDENT_IDS.has(gid)) continue; // solo aplican si se eligió "Combo"; de prueba, por defecto no.
+    if (!isGroupActive(gid, availableGroupIds, firstSelected)) continue; // solo cuentan si su grupo disparador está en el valor correcto; de prueba, por defecto el primero.
     const group = st.modifierGroups.find((g) => g.id === gid);
     if (!group) continue;
     if (group.type === "many") {

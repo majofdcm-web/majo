@@ -2,10 +2,8 @@
 
 import { useState } from "react";
 import { money } from "@/lib/format";
+import { isGroupActive } from "@/lib/modifier-deps";
 import type { ModifierGroup, ModifierOption, Product, SelectedModifier } from "@/lib/types";
-
-/** Grupos cuyas opciones solo cuentan si antes se eligió "Combo (+$60)" en el grupo "combo". */
-const COMBO_DEPENDENT_IDS = new Set(["comboCaliente", "comboFrio"]);
 
 function isAccordionGroup(group: ModifierGroup): boolean {
   return group.options.length > 0 && group.options.every((o) => o.name.includes(":"));
@@ -115,9 +113,8 @@ export default function ProductModal({
     });
   }
 
-  const comboActive = groups.some((g) => g.id === "combo") ? (sel["combo"]?.[0] ?? "") === "Combo (+$60)" : true;
-
-  const visibleGroups = groups.filter((g) => !COMBO_DEPENDENT_IDS.has(g.id) || comboActive);
+  const availableGroupIds = new Set(groups.map((g) => g.id));
+  const visibleGroups = groups.filter((g) => isGroupActive(g.id, availableGroupIds, (driverId) => sel[driverId]?.[0]));
 
   const selected: SelectedModifier[] = visibleGroups.flatMap((g) =>
     (sel[g.id] ?? []).map((name) => {
