@@ -436,6 +436,10 @@ export const MODIFIER_GROUPS_REAL: ModifierGroup[] = [
       { name: "Salsa Roja", priceDelta: 0, recipe: [["salsaRoja", 75]] as RecipeAdjust[], defaultChecked: true },
       { name: "Salsa Verde", priceDelta: 0, recipe: [["salsaVerde", 75]] as RecipeAdjust[], defaultChecked: true },
     ] },
+  { id: "qSalsaChilaquiles", name: "¿Qué salsa?", type: "one", required: true, options: [
+      { name: "Salsa roja", priceDelta: 0, recipe: [["salsaRoja", 150]] as RecipeAdjust[] },
+      { name: "Salsa verde", priceDelta: 0, recipe: [["salsaVerde", 150]] as RecipeAdjust[] },
+    ] },
   { id: "ingChilaquilesConPollo", name: "Ingredientes", type: "many", required: false, options: [
       { name: "Totopos", priceDelta: 0, recipe: [["totopos", 70]] as RecipeAdjust[], defaultChecked: true },
       { name: "Crema Alpura", priceDelta: 0, recipe: [["cremaAlpura", 25]] as RecipeAdjust[], defaultChecked: true },
@@ -443,7 +447,6 @@ export const MODIFIER_GROUPS_REAL: ModifierGroup[] = [
       { name: "Queso Panela", priceDelta: 0, recipe: [["quesoPanela", 30]] as RecipeAdjust[], defaultChecked: true },
       { name: "Pollo", priceDelta: 0, recipe: [["pollo", 100]] as RecipeAdjust[], defaultChecked: true },
       { name: "Frijol Negro", priceDelta: 0, recipe: [["frijolNegro", 70]] as RecipeAdjust[], defaultChecked: true },
-      { name: "Salsa Roja O Verde", priceDelta: 0, recipe: [["salsaRojaOVerde", 150]] as RecipeAdjust[], defaultChecked: true },
     ] },
   { id: "ingChilaquilesConArrachera", name: "Ingredientes", type: "many", required: false, options: [
       { name: "Totopos", priceDelta: 0, recipe: [["totopos", 70]] as RecipeAdjust[], defaultChecked: true },
@@ -452,7 +455,6 @@ export const MODIFIER_GROUPS_REAL: ModifierGroup[] = [
       { name: "Queso Panela", priceDelta: 0, recipe: [["quesoPanela", 30]] as RecipeAdjust[], defaultChecked: true },
       { name: "Arrachera", priceDelta: 0, recipe: [["arrachera", 100]] as RecipeAdjust[], defaultChecked: true },
       { name: "Frijol Negro", priceDelta: 0, recipe: [["frijolNegro", 70]] as RecipeAdjust[], defaultChecked: true },
-      { name: "Salsa Roja O Verde", priceDelta: 0, recipe: [["salsaRojaOVerde", 150]] as RecipeAdjust[], defaultChecked: true },
     ] },
   { id: "ingChilaquilesConCostilla", name: "Ingredientes", type: "many", required: false, options: [
       { name: "Totopos", priceDelta: 0, recipe: [["totopos", 70]] as RecipeAdjust[], defaultChecked: true },
@@ -461,7 +463,6 @@ export const MODIFIER_GROUPS_REAL: ModifierGroup[] = [
       { name: "Queso Panela", priceDelta: 0, recipe: [["quesoPanela", 30]] as RecipeAdjust[], defaultChecked: true },
       { name: "Costilla", priceDelta: 0, recipe: [["costilla", 100]] as RecipeAdjust[], defaultChecked: true },
       { name: "Frijol Negro", priceDelta: 0, recipe: [["frijolNegro", 70]] as RecipeAdjust[], defaultChecked: true },
-      { name: "Salsa Roja O Verde", priceDelta: 0, recipe: [["salsaRojaOVerde", 150]] as RecipeAdjust[], defaultChecked: true },
     ] },
   { id: "ingChilaquilesConHuevo", name: "Ingredientes", type: "many", required: false, options: [
       { name: "Totopos", priceDelta: 0, recipe: [["totopos", 70]] as RecipeAdjust[], defaultChecked: true },
@@ -470,7 +471,6 @@ export const MODIFIER_GROUPS_REAL: ModifierGroup[] = [
       { name: "Queso Panela", priceDelta: 0, recipe: [["quesoPanela", 30]] as RecipeAdjust[], defaultChecked: true },
       { name: "Huevo", priceDelta: 0, recipe: [["huevo", 2]] as RecipeAdjust[], defaultChecked: true },
       { name: "Frijol Negro", priceDelta: 0, recipe: [["frijolNegro", 70]] as RecipeAdjust[], defaultChecked: true },
-      { name: "Salsa Roja O Verde", priceDelta: 0, recipe: [["salsaRojaOVerde", 150]] as RecipeAdjust[], defaultChecked: true },
     ] },
   { id: "ingEnchiladasVerdes", name: "Ingredientes", type: "many", required: false, options: [
       { name: "Tortillas", priceDelta: 0, recipe: [["tortillas", 75]] as RecipeAdjust[], defaultChecked: true },
@@ -1074,10 +1074,10 @@ export function seedProductsReal(): Product[] {
     ["chilaquilesVerdes", "Chilaquiles verdes", "Chilaquiles", 119, [] as RecipeAdjust[], ["combo", "comboCaliente", "comboFrio", "ingChilaquilesVerdes", "extras"]],
     ["chilaquilesRojos", "Chilaquiles rojos", "Chilaquiles", 119, [] as RecipeAdjust[], ["combo", "comboCaliente", "comboFrio", "ingChilaquilesRojos", "extras"]],
     ["chilaquilesDivorciados", "Chilaquiles divorciados", "Chilaquiles", 119, [] as RecipeAdjust[], ["combo", "comboCaliente", "comboFrio", "ingChilaquilesDivorciados", "extras"]],
-    ["chilaquilesConPollo", "Chilaquiles con pollo", "Chilaquiles", 170, [] as RecipeAdjust[], ["combo", "comboCaliente", "comboFrio", "ingChilaquilesConPollo", "extras"]],
-    ["chilaquilesConArrachera", "Chilaquiles con arrachera", "Chilaquiles", 170, [] as RecipeAdjust[], ["combo", "comboCaliente", "comboFrio", "ingChilaquilesConArrachera", "extras"]],
-    ["chilaquilesConCostilla", "Chilaquiles con costilla", "Chilaquiles", 170, [] as RecipeAdjust[], ["combo", "comboCaliente", "comboFrio", "ingChilaquilesConCostilla", "extras"]],
-    ["chilaquilesConHuevo", "Chilaquiles con huevo", "Chilaquiles", 170, [] as RecipeAdjust[], ["combo", "comboCaliente", "comboFrio", "ingChilaquilesConHuevo", "extras"]],
+    ["chilaquilesConPollo", "Chilaquiles con pollo", "Chilaquiles", 170, [] as RecipeAdjust[], ["combo", "comboCaliente", "comboFrio", "qSalsaChilaquiles", "ingChilaquilesConPollo", "extras"]],
+    ["chilaquilesConArrachera", "Chilaquiles con arrachera", "Chilaquiles", 170, [] as RecipeAdjust[], ["combo", "comboCaliente", "comboFrio", "qSalsaChilaquiles", "ingChilaquilesConArrachera", "extras"]],
+    ["chilaquilesConCostilla", "Chilaquiles con costilla", "Chilaquiles", 170, [] as RecipeAdjust[], ["combo", "comboCaliente", "comboFrio", "qSalsaChilaquiles", "ingChilaquilesConCostilla", "extras"]],
+    ["chilaquilesConHuevo", "Chilaquiles con huevo", "Chilaquiles", 170, [] as RecipeAdjust[], ["combo", "comboCaliente", "comboFrio", "qSalsaChilaquiles", "ingChilaquilesConHuevo", "extras"]],
     ["enchiladasVerdes", "Enchiladas verdes", "Dobladas", 186, [] as RecipeAdjust[], ["combo", "comboCaliente", "comboFrio", "ingEnchiladasVerdes", "extras"]],
     ["enchiladasRojas", "Enchiladas rojas", "Dobladas", 186, [] as RecipeAdjust[], ["combo", "comboCaliente", "comboFrio", "ingEnchiladasRojas", "extras"]],
     ["enchiladasConHuevo", "Enchiladas con huevo", "Dobladas", 186, [] as RecipeAdjust[], ["combo", "comboCaliente", "comboFrio", "ingEnchiladasConHuevo", "extras"]],

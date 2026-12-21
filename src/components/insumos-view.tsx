@@ -239,7 +239,8 @@ function RentabilidadTab({ margins }: { margins: ProductMargin[] }) {
     <div className="flex flex-col gap-4">
       <p className="text-(--muted) -mt-2">
         Costo de receta (con la selección más común, ej. tamaño mediano) contra el precio de venta de cada
-        producto. Así puedes ver qué tan sano es el margen y ajustar el precio real cuando haga falta.
+        producto. La columna &ldquo;Diferencia&rdquo; es cuánto ganas en pesos por cada venta — útil para ver productos
+        de reventa (refrescos, agua embotellada) además del margen en porcentaje.
       </p>
       <input
         className="input max-w-xs"
@@ -251,7 +252,7 @@ function RentabilidadTab({ margins }: { margins: ProductMargin[] }) {
         <table className="w-full border-collapse text-sm">
           <thead>
             <tr>
-              {["Producto", "Categoría", "Precio", "Costo", "Margen"].map((h) => (
+              {["Producto", "Categoría", "Precio (venta)", "Costo (compra)", "Diferencia", "Margen"].map((h) => (
                 <th key={h} className="text-left p-2.5 text-xs font-semibold uppercase text-(--muted) border-b border-(--line) whitespace-nowrap">
                   {h}
                 </th>
@@ -265,6 +266,7 @@ function RentabilidadTab({ margins }: { margins: ProductMargin[] }) {
                 <td className="p-2.5 border-b border-(--line) text-(--muted) whitespace-nowrap">{m.category}</td>
                 <td className="p-2.5 border-b border-(--line) whitespace-nowrap">{money(m.price)}</td>
                 <td className="p-2.5 border-b border-(--line) whitespace-nowrap">{money2(m.cost)}</td>
+                <td className="p-2.5 border-b border-(--line) whitespace-nowrap font-medium">{money2(m.price - m.cost)}</td>
                 <td className={`p-2.5 border-b border-(--line) whitespace-nowrap ${marginClass(m.marginPct)}`}>
                   {m.marginPct}%
                 </td>
