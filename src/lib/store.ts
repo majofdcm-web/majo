@@ -446,6 +446,53 @@ export function listProductMargins(user: User): ProductMargin[] {
   });
 }
 
+export interface CosteoSummary {
+  /** Cuántas ventas hay en este periodo. */
+  numVentas: number;
+  /** Ingresos totales (lo que pagaron los clientes). */
+  totalVentas: number;
+  /** Costo real de lo que se vendió (receta real de cada venta, no la selección por defecto). */
+  costoVendido: number;
+  /** Lo gastado en compras de insumos (categoría "Insumos" en Gastos). */
+  totalComprasInsumos: number;
+  /** (ventas - costo vendido) / ventas, en %. */
+  margenRealPct: number;
+}
+
+export interface CosteoDashboard {
+  hoy: CosteoSummary;
+  semana: CosteoSummary;
+  mes: CosteoSummary;
+  todo: CosteoSummary;
+}
+
+function summarizeCosteo(st: AppState, fromTs: number): CosteoSummary {
+  const sales = st.sales.filter((s) => s.ts >= fromTs);
+  const totalVentas = round2(sales.reduce((a, s) => a + s.total, 0));
+  const costoVendido = round2(sales.reduce((a, s) => a + s.cost, 0));
+  const totalComprasInsumos = round2(
+    st.expenses.filter((e) => e.ts >= fromTs && e.category === "Insumos").reduce((a, e) => a + e.amount, 0),
+  );
+  const margenRealPct = totalVentas > 0 ? round2(((totalVentas - costoVendido) / totalVentas) * 100) : 0;
+  return { numVentas: sales.length, totalVentas, costoVendido, totalComprasInsumos, margenRealPct };
+}
+
+/** Resumen real de ventas, costo vendido y compras de insumos en 4 periodos fijos,
+ * para el Tabulador de costeo. Usa el costo real de cada venta (con lo que de verdad
+ * se seleccionó), no la selección por defecto que usa `listProductMargins`. */
+export function costeoDashboard(user: User): CosteoDashboard {
+  requirePerm(user, "inventario");
+  const st = state();
+  const now = Date.now();
+  const day = 24 * 3600 * 1000;
+  return {
+    hoy: summarizeCosteo(st, now - day),
+    semana: summarizeCosteo(st, now - 7 * day),
+    mes: summarizeCosteo(st, now - 30 * day),
+    todo: summarizeCosteo(st, 0),
+  };
+}
+
 export function openTable(user: User, tableId: string): Order {
   requirePerm(user, "mesas");
   const table = state().tables.find((t) => t.id === tableId);
