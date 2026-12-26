@@ -12,7 +12,7 @@ export async function markItemReadyAction(orderId: string, itemUid: string) {
   try {
     const user = await getCurrentUser();
     if (!user) return { ok: false as const, error: "Tu sesión terminó. Vuelve a entrar con tu PIN." };
-    store.markItemReady(user, orderId, itemUid);
+    await store.markItemReady(user, orderId, itemUid);
     revalidatePath("/barra");
     revalidatePath(`/mesas/orden/${orderId}`);
     return { ok: true as const };

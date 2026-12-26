@@ -8,5 +8,5 @@ export default async function BarraPage() {
   if (!user) redirect("/");
   if (!can(user, "barra")) redirect("/sin-permisos");
 
-  return <BarraView items={listKitchenItems()} />;
+  return <BarraView items={await listKitchenItems()} />;
 }

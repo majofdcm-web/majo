@@ -12,16 +12,18 @@ export default async function ConteoPage() {
   if (!can(user, "conteo")) redirect("/sin-permisos");
 
   const canSeeNumbers = can(user, "inventario");
-  const areas = AREAS.map((area) => ({
-    area,
-    ingredients: listIngredientsByArea(area).map((i) => ({ id: i.id, name: i.name, unit: i.unit })),
-  }));
+  const areas = await Promise.all(
+    AREAS.map(async (area) => ({
+      area,
+      ingredients: (await listIngredientsByArea(area)).map((i) => ({ id: i.id, name: i.name, unit: i.unit })),
+    })),
+  );
 
   return (
     <ConteoView
       areas={areas}
       canSeeNumbers={canSeeNumbers}
-      recentCounts={canSeeNumbers ? listPhysicalCounts() : []}
+      recentCounts={canSeeNumbers ? await listPhysicalCounts() : []}
     />
   );
 }

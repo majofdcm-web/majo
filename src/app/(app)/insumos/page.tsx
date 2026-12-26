@@ -11,10 +11,10 @@ export default async function InsumosPage() {
 
   return (
     <InsumosView
-      ingredients={listIngredients()}
+      ingredients={await listIngredients()}
       suppliers={SUPPLIERS}
-      margins={listProductMargins(user)}
-      costeo={costeoDashboard(user)}
+      margins={await listProductMargins(user)}
+      costeo={await costeoDashboard(user)}
     />
   );
 }

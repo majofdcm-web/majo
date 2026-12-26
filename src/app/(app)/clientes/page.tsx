@@ -8,7 +8,7 @@ export default async function ClientesPage() {
   if (!user) redirect("/");
   if (!can(user, "ventasHoy")) redirect("/sin-permisos");
 
-  const customers = listFrequentCustomers();
+  const customers = await listFrequentCustomers();
 
   return (
     <div className="flex flex-col gap-4">

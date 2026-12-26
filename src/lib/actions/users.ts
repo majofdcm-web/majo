@@ -13,7 +13,7 @@ export async function setRolePermissionAction(role: Role, perm: Permission, enab
   try {
     const user = await getCurrentUser();
     if (!user) return { ok: false as const, error: "Tu sesión terminó. Vuelve a entrar con tu PIN." };
-    store.setRolePermission(user, role, perm, enabled);
+    await store.setRolePermission(user, role, perm, enabled);
     revalidatePath("/usuarios");
     return { ok: true as const };
   } catch (e) {

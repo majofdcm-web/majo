@@ -23,7 +23,7 @@ export async function registerExpenseAction(input: {
     if (!user) return { ok: false as const, error: "Tu sesión terminó. Vuelve a entrar con tu PIN." };
     if (!input.description.trim()) return { ok: false as const, error: "Falta la descripción del gasto." };
     if (!(input.amount > 0)) return { ok: false as const, error: "El monto debe ser mayor a cero." };
-    store.registerExpense(user, input);
+    await store.registerExpense(user, input);
     revalidatePath("/gastos");
     revalidatePath("/corte");
     return { ok: true as const };

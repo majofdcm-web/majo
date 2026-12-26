@@ -9,11 +9,11 @@ export default async function CobrarPage({ params }: { params: Promise<{ id: str
   if (!user) redirect("/");
   if (!can(user, "cobrar")) redirect("/mesas");
 
-  const order = getOrder(id);
+  const order = await getOrder(id);
   if (!order) redirect("/mesas");
   if (order.items.length === 0) redirect(`/mesas/orden/${id}`);
 
-  const table = listTables().find((t) => t.id === order.tableId);
+  const table = (await listTables()).find((t) => t.id === order.tableId);
   if (!table) redirect("/mesas");
 
   return <CobroView order={order} tableName={table.name} />;

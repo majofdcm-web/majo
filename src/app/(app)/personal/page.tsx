@@ -10,10 +10,10 @@ export default async function PersonalPage() {
 
   return (
     <PersonalView
-      users={listUsers()}
+      users={await listUsers()}
       catalog={listProductsByCategory()}
       modifierGroups={listModifierGroups()}
-      recent={listStaffConsumptions()}
+      recent={await listStaffConsumptions()}
     />
   );
 }

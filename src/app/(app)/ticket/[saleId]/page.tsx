@@ -8,7 +8,7 @@ export default async function TicketPage({ params }: { params: Promise<{ saleId:
   const user = await getCurrentUser();
   if (!user) redirect("/");
 
-  const sale = getSale(saleId);
+  const sale = await getSale(saleId);
   if (!sale) redirect("/mesas");
 
   return <TicketView sale={sale} />;

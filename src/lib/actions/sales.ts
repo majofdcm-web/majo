@@ -9,7 +9,7 @@ function errMsg(e: unknown) {
 }
 
 export async function authorizeDiscountAction(pin: string) {
-  const authorizer = store.findAuthorizer(pin);
+  const authorizer = await store.findAuthorizer(pin);
   if (!authorizer) return { ok: false as const, error: "Ese PIN no puede autorizar descuentos." };
   return { ok: true as const, id: authorizer.id, name: authorizer.name };
 }
@@ -21,7 +21,7 @@ export async function payOrderAction(
   try {
     const user = await getCurrentUser();
     if (!user) return { ok: false as const, error: "Tu sesión terminó. Vuelve a entrar con tu PIN." };
-    const sale = store.payOrder(user, orderId, input);
+    const sale = await store.payOrder(user, orderId, input);
     return { ok: true as const, saleId: sale.id };
   } catch (e) {
     return { ok: false as const, error: errMsg(e) };

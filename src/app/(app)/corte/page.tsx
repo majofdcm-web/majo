@@ -8,8 +8,8 @@ export default async function CortePage() {
   if (!user) redirect("/");
   if (!can(user, "corte")) redirect("/sin-permisos");
 
-  const shift = getCurrentShift();
-  const numbers = shift ? shiftNumbers(shift) : null;
+  const shift = await getCurrentShift();
+  const numbers = shift ? await shiftNumbers(shift) : null;
 
   return (
     <CorteView

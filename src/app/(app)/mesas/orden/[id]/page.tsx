@@ -8,10 +8,10 @@ export default async function OrdenPage({ params }: { params: Promise<{ id: stri
   const user = await getCurrentUser();
   if (!user) redirect("/");
 
-  const order = getOrder(id);
+  const order = await getOrder(id);
   if (!order) redirect("/mesas");
 
-  const table = listTables().find((t) => t.id === order.tableId);
+  const table = (await listTables()).find((t) => t.id === order.tableId);
   if (!table) redirect("/mesas");
 
   const canEdit = order.waiterId === user.id || can(user, "cobrar") || can(user, "autorizar");

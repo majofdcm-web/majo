@@ -18,7 +18,7 @@ function errMsg(e: unknown) {
 export async function openTableAction(tableId: string) {
   try {
     const user = await requireUser();
-    const order = store.openTable(user, tableId);
+    const order = await store.openTable(user, tableId);
     revalidatePath("/mesas");
     return { ok: true as const, orderId: order.id };
   } catch (e) {
@@ -29,7 +29,7 @@ export async function openTableAction(tableId: string) {
 export async function closeEmptyOrderAction(orderId: string) {
   try {
     const user = await requireUser();
-    store.closeEmptyOrder(user, orderId);
+    await store.closeEmptyOrder(user, orderId);
     revalidatePath("/mesas");
     return { ok: true as const };
   } catch (e) {
@@ -40,7 +40,7 @@ export async function closeEmptyOrderAction(orderId: string) {
 export async function setCustomerAction(orderId: string, customerName: string) {
   try {
     const user = await requireUser();
-    store.setOrderCustomer(user, orderId, customerName);
+    await store.setOrderCustomer(user, orderId, customerName);
     revalidatePath(`/mesas/orden/${orderId}`);
     return { ok: true as const };
   } catch (e) {
@@ -51,7 +51,7 @@ export async function setCustomerAction(orderId: string, customerName: string) {
 export async function setDeliveryModeAction(orderId: string, mode: DeliveryMode) {
   try {
     const user = await requireUser();
-    store.setOrderDeliveryMode(user, orderId, mode);
+    await store.setOrderDeliveryMode(user, orderId, mode);
     revalidatePath(`/mesas/orden/${orderId}`);
     revalidatePath("/mesas");
     return { ok: true as const };
@@ -63,7 +63,7 @@ export async function setDeliveryModeAction(orderId: string, mode: DeliveryMode)
 export async function setPeopleAction(orderId: string, people: number) {
   try {
     const user = await requireUser();
-    store.setOrderPeople(user, orderId, people);
+    await store.setOrderPeople(user, orderId, people);
     revalidatePath(`/mesas/orden/${orderId}`);
     return { ok: true as const };
   } catch (e) {
@@ -80,7 +80,7 @@ export async function addItemAction(
 ) {
   try {
     const user = await requireUser();
-    store.addItem(user, orderId, productId, selected, qty, note);
+    await store.addItem(user, orderId, productId, selected, qty, note);
     revalidatePath(`/mesas/orden/${orderId}`);
     return { ok: true as const };
   } catch (e) {
@@ -91,17 +91,17 @@ export async function addItemAction(
 export async function removeItemAction(orderId: string, itemUid: string, authorizerPin?: string) {
   try {
     const user = await requireUser();
-    const order = store.getOrder(orderId);
+    const order = await store.getOrder(orderId);
     if (!order) return { ok: false as const, error: "La orden ya no existe." };
     const item = order.items.find((i) => i.uid === itemUid);
 
     if (item && item.status !== "pendiente") {
       if (!authorizerPin) return { ok: false as const, needsAuth: true as const };
-      const authorizer = store.findAuthorizer(authorizerPin);
+      const authorizer = await store.findAuthorizer(authorizerPin);
       if (!authorizer) return { ok: false as const, error: "Ese PIN no puede autorizar cancelaciones." };
     }
 
-    store.removeItem(user, orderId, itemUid);
+    await store.removeItem(user, orderId, itemUid);
     revalidatePath(`/mesas/orden/${orderId}`);
     return { ok: true as const };
   } catch (e) {
@@ -112,7 +112,7 @@ export async function removeItemAction(orderId: string, itemUid: string, authori
 export async function sendToKitchenAction(orderId: string) {
   try {
     const user = await requireUser();
-    store.sendToKitchen(user, orderId);
+    await store.sendToKitchen(user, orderId);
     revalidatePath(`/mesas/orden/${orderId}`);
     return { ok: true as const };
   } catch (e) {

@@ -13,7 +13,7 @@ export async function updateIngredientAction(ingredientId: string, patch: Ingred
   try {
     const user = await getCurrentUser();
     if (!user) return { ok: false as const, error: "Tu sesión terminó. Vuelve a entrar con tu PIN." };
-    store.updateIngredient(user, ingredientId, patch);
+    await store.updateIngredient(user, ingredientId, patch);
     revalidatePath("/insumos");
     return { ok: true as const };
   } catch (e) {

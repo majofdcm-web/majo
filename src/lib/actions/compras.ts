@@ -16,7 +16,7 @@ export async function createPurchaseOrderAction(
   try {
     const user = await getCurrentUser();
     if (!user) return { ok: false as const, error: "Tu sesión terminó. Vuelve a entrar con tu PIN." };
-    store.createPurchaseOrder(user, supplier, lines);
+    await store.createPurchaseOrder(user, supplier, lines);
     revalidatePath("/compras");
     return { ok: true as const };
   } catch (e) {
@@ -33,7 +33,7 @@ export async function receivePurchaseOrderAction(
   try {
     const user = await getCurrentUser();
     if (!user) return { ok: false as const, error: "Tu sesión terminó. Vuelve a entrar con tu PIN." };
-    store.receivePurchaseOrder(user, orderId, lines, origin, hasInvoice);
+    await store.receivePurchaseOrder(user, orderId, lines, origin, hasInvoice);
     revalidatePath("/compras");
     revalidatePath("/gastos");
     revalidatePath("/insumos");

@@ -9,14 +9,20 @@ export default async function ComprasPage() {
   if (!user) redirect("/");
   if (!can(user, "compras")) redirect("/sin-permisos");
 
-  const ingredients = listIngredients().map((i) => ({ id: i.id, name: i.name, unit: i.unit, supplier: i.supplier }));
+  const ingredients = (await listIngredients()).map((i) => ({
+    id: i.id,
+    name: i.name,
+    unit: i.unit,
+    supplier: i.supplier,
+  }));
+  const receivedOrders = await listPurchaseOrders("recibida");
 
   return (
     <ComprasView
       suppliers={[...SUPPLIERS]}
       ingredients={ingredients}
-      pendingOrders={listPurchaseOrders("enviada")}
-      receivedOrders={listPurchaseOrders("recibida").slice(0, 15)}
+      pendingOrders={await listPurchaseOrders("enviada")}
+      receivedOrders={receivedOrders.slice(0, 15)}
     />
   );
 }

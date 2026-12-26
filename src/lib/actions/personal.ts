@@ -16,7 +16,7 @@ export async function registerStaffConsumptionAction(
   try {
     const user = await getCurrentUser();
     if (!user) return { ok: false as const, error: "Tu sesión terminó. Vuelve a entrar con tu PIN." };
-    store.registerStaffConsumption(user, employeeName, items);
+    await store.registerStaffConsumption(user, employeeName, items);
     revalidatePath("/personal");
     return { ok: true as const };
   } catch (e) {

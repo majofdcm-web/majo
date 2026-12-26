@@ -9,7 +9,7 @@ export async function loginWithPin(
   pin: string,
 ): Promise<{ ok: false; error: string } | undefined> {
   const deviceId = await getDeviceId();
-  const status = loginAttemptStatus(deviceId);
+  const status = await loginAttemptStatus(deviceId);
   if (status.locked) {
     const mins = Math.ceil(status.remainingMs / 60000);
     return {
@@ -18,7 +18,7 @@ export async function loginWithPin(
     };
   }
 
-  const user = findUserByPin(pin, deviceId);
+  const user = await findUserByPin(pin, deviceId);
   if (!user) {
     return { ok: false, error: "PIN incorrecto." };
   }

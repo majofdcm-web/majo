@@ -14,7 +14,7 @@ export async function submitPhysicalCountAction(area: Ingredient["area"], counts
   try {
     const user = await getCurrentUser();
     if (!user) return { ok: false as const, error: "Tu sesión terminó. Vuelve a entrar con tu PIN." };
-    const record = store.submitPhysicalCount(user, area, counts);
+    const record = await store.submitPhysicalCount(user, area, counts);
     revalidatePath("/conteo");
     revalidatePath("/insumos");
 

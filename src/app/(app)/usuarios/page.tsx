@@ -12,5 +12,5 @@ export default async function UsuariosPage() {
 
   const perms = Object.keys(PERMISSION_LABEL) as Permission[];
 
-  return <UsuariosView users={listUsers()} perms={perms} rolePerms={listRolePerms()} />;
+  return <UsuariosView users={await listUsers()} perms={perms} rolePerms={await listRolePerms()} />;
 }
