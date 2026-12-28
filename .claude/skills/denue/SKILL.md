@@ -18,6 +18,8 @@ python3 .claude/skills/denue/denue.py estado "panaderia" 09 --desde 1 --hasta 50
 python3 .claude/skills/denue/denue.py nombre "la esperanza" 09
 ```
 
+En `cerca` y `estado`, separa varias palabras con coma (`"cafe,postres"`); `"todos"` trae todos los giros.
+
 Agrega `--json` para obtener todos los campos.
 
 ## Requisitos

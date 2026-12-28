@@ -60,7 +60,7 @@ def main():
     try:
         datos = json.loads(cuerpo)
     except json.JSONDecodeError:
-        sys.exit("El DENUE no devolvió JSON válido.")
+        sys.exit("El DENUE no devolvió JSON válido; revisa que INEGI_TOKEN sea correcto.")
     if not isinstance(datos, list) or not all(isinstance(d, dict) for d in datos):
         sys.exit("Respuesta inesperada del DENUE: " + str(datos).replace(token, "***")[:300])
     if a.json:
